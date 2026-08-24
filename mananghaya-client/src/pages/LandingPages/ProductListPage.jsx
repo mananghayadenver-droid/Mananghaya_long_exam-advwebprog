@@ -1,8 +1,20 @@
+import { useState, useEffect } from 'react';
 import Button from '../../components/Button.jsx';
 import ProductList from '../../components/ProductList.jsx';
-import products from '../../assets/product-content.js';
+import { fetchProducts } from '../../api/products.js';
 
 const ProductListPage = () => {
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    fetchProducts()
+      .then(data => setProducts(data))
+      .catch(err => setError(err.message))
+      .finally(() => setLoading(false));
+  }, []);
+
   return (
     <div className="flex w-full flex-col gap-6">
       <section className="border-y-2 border-zinc-900 bg-zinc-50 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
@@ -28,10 +40,16 @@ const ProductListPage = () => {
           <h2 className="mt-2 text-2xl font-semibold text-zinc-900">Product card grid</h2>
         </div>
 
-        <ProductList products={products} />
+        {loading ? (
+          <p className="text-sm text-zinc-600">Loading products...</p>
+        ) : error ? (
+          <p className="text-sm text-red-600">Failed to load products: {error}</p>
+        ) : (
+          <ProductList products={products} />
+        )}
       </section>
     </div>
   );
 }
 
-export default ProductListPage
+export default ProductListPage;

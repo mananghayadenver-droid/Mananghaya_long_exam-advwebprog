@@ -1,17 +1,37 @@
+import { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import Button from '../../components/Button.jsx';
-import products from '../../assets/product-content.js'
+import { fetchProduct } from '../../api/products.js';
 
-function ProductPage() {
-  const { name } = useParams();
-  const product = products.find(product => product.name === name);
+function ProductDetail({ name }) {
+  const [product, setProduct] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
-  if (!product) {
+  useEffect(() => {
+    fetchProduct(name)
+      .then(data => setProduct(data))
+      .catch(err => setError(err.message))
+      .finally(() => setLoading(false));
+  }, [name]);
+
+  if (loading) {
+    return (
+      <div className="flex w-full flex-col gap-6">
+        <section className="border-y-2 border-zinc-900 bg-zinc-50 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+          <p className="text-sm text-zinc-600">Loading product...</p>
+        </section>
+      </div>
+    );
+  }
+
+  if (error || !product) {
     return (
       <div className="flex w-full flex-col gap-6">
         <section className="border-y-2 border-zinc-900 bg-zinc-50 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
           <div className="mx-auto max-w-3xl">
             <h1 className="text-3xl font-bold text-zinc-900">Product not found</h1>
+            <p className="mt-2 text-sm text-zinc-600">{error || 'The product you are looking for does not exist.'}</p>
             <Button to="/products" className="mt-6">Back to Products</Button>
           </div>
         </section>
@@ -64,6 +84,11 @@ function ProductPage() {
       </section>
     </div>
   );
+}
+
+function ProductPage() {
+  const { name } = useParams();
+  return <ProductDetail key={name} name={name} />;
 }
 
 export default ProductPage;
